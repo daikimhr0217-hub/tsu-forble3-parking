@@ -4,19 +4,6 @@
 (function () {
   "use strict";
 
-  // ==========================================================
-  // ▼ キャンペーン残り台数の更新はここだけでOK ▼
-  // 先着10台キャンペーンの残り台数が減ったら、この数字だけ書き換えてください。
-  // 例: 10 → 8 → 5
-  // ページ内の「現在 残り○台」表示（ファーストビュー・キャンペーンセクション）に
-  // 自動で反映されます。
-  var REMAINING_SLOTS = 8;
-  // ▲ ここまで ▲
-  // ==========================================================
-  document.querySelectorAll("[data-remaining-slots]").forEach(function (el) {
-    el.textContent = REMAINING_SLOTS;
-  });
-
   /* ---- ギャラリー画像の拡大表示 ---- */
   var lightbox = document.getElementById("lightbox");
   var lightboxImg = document.getElementById("lightboxImg");
@@ -51,9 +38,19 @@
     link.addEventListener("click", function () {
       if (typeof window.gtag === "function") {
         window.gtag("event", "phone_click", {
-          cta_location: link.getAttribute("data-cta"), // hero / campaign / footer / sticky など押された場所
+          cta_location: link.getAttribute("data-cta"), // contact / footer など押された場所
+          vendor: link.getAttribute("data-vendor"), // どの窓口か
           phone_number: link.getAttribute("href").replace("tel:", ""),
         });
+      }
+    });
+  });
+
+  /* ---- 月極のネット申込・問い合わせリンクのクリックをGA4に送信 ---- */
+  document.querySelectorAll('a[data-vendor][target="_blank"]').forEach(function (link) {
+    link.addEventListener("click", function () {
+      if (typeof window.gtag === "function") {
+        window.gtag("event", "monthly_apply_click", { vendor: link.getAttribute("data-vendor") });
       }
     });
   });
